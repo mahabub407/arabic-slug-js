@@ -9,6 +9,8 @@
  */
 
 export interface ArabicSlugOptions {
+  /** Text to slugify if the input yields an empty slug. */
+  fallback?: string;
   /**
    * String placed between words. Must not contain letters or digits.
    * Use `""` to join words directly.
@@ -376,6 +378,8 @@ export function arabicSlug(input: string, options: ArabicSlugOptions = {}): stri
     throw new RangeError("maxLength must be a non-negative integer");
   }
 
+  if (options.fallback !== undefined) assertString(options.fallback, "fallback");
+  
   const source =
     replacements !== undefined ? applyReplacements(input, replacements) : input;
 
@@ -393,7 +397,10 @@ export function arabicSlug(input: string, options: ArabicSlugOptions = {}): stri
   const tokens = text.match(tokenPattern) ?? [];
   const slug = tokens.join(separator);
 
-  return maxLength === undefined ? slug : truncate(slug, maxLength, separator);
+  const result = maxLength === undefined ? slug : truncate(slug, maxLength, separator);
+  return result === "" && options.fallback !== undefined
+    ? arabicSlug(options.fallback, { ...options, fallback: undefined })
+    : result;
 }
 
 /**

@@ -234,3 +234,15 @@ describe("transliterateArabic and exports", () => {
     assert.equal(cjs.default("القاهرة"), "alqahra");
   });
 });
+
+test("fallback for empty slugs", () => {
+  assert.equal(arabicSlug("!!!"), "");
+  assert.equal(arabicSlug("!!!", { fallback: "Hello World" }), "hello-world");
+  assert.equal(arabicSlug("!!!", { fallback: "مرحبا بالعالم" }), "mrhba-balaalm");
+  assert.equal(arabicSlug("Hello", { fallback: "World" }), "hello");
+  assert.equal(arabicSlug("!!!", { fallback: "" }), "");
+  assert.equal(arabicSlug("!!!", { fallback: "!!!" }), "");
+  assert.equal(arabicSlug("!!!", { fallback: "HELLO WORLD", lowercase: false, separator: "_" }), "HELLO_WORLD");
+  assert.equal(arabicSlug("!!!", { fallback: "hello", maxLength: 0 }), "");
+  assert.throws(() => arabicSlug("hello", { fallback: 42 }), TypeError);
+});

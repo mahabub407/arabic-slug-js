@@ -74,6 +74,7 @@ arabicSlug(input, {
   maxLength: 60,       // truncate at a word boundary when possible
   preserveArabic: false,
   replacements: {},    // custom string map applied before transliteration
+  fallback: "post", // slugified when the input produces an empty slug
 });
 ```
 
@@ -84,6 +85,7 @@ arabicSlug(input, {
 | `maxLength`      | `number`                 | —       | Maximum slug length. Prefers a word boundary, never ends with a separator.           |
 | `preserveArabic` | `boolean`                | `false` | Keep Arabic letters instead of transliterating them.                                 |
 | `replacements`   | `Record<string, string>` | —       | Custom replacements applied before built-in rules, longest-key-first in one pass.    |
+| `fallback` | `string` | — | Used when the slug is empty; slugified with the same options. If omitted, the result stays empty. |
 
 ```ts
 arabicSlug("مرحبا بالعالم", { separator: "_" });
@@ -97,6 +99,9 @@ arabicSlug("مرحبا بالعالم", { maxLength: 8 });
 
 arabicSlug("مرحبا بالعالم!", { preserveArabic: true });
 // "مرحبا-بالعالم"
+
+arabicSlug("!!!", { fallback: "Untitled Post" });
+// "untitled-post"
 ```
 
 With `preserveArabic`, diacritics and tatweel are still removed and
